@@ -6,7 +6,7 @@ import time
 # updated datasheet: https://github.com/levkovigor/LTR390
 class LTR390:
     address = 0x53
-    meas_rate = {20:500, 19:200, 18:100, 17:50, 16:25, 13:25}
+    meas_rate = {20:500, 19:200, 18:100, 17:50, 16:25, 13:25} # ms
     bits = {20:'000', 19:'001', 18:'010', 17:'011', 16:'100', 13:'101'}
     rates = {25:'000', 50:'001', 100:'010', 200:'011', 500:'100', 1000:'101', 2000:'111'}
     gains = {1:'000', 3:'001', 6:'010', 9:'011', 18:'100'}
@@ -17,7 +17,7 @@ class LTR390:
         self.i2c = i2c
         self.als_uv = 'als'
         self.set_resolution(16)
-        self.set_gain(6)
+        self.set_gain(18)
         
         
     # als (0x02) or uv (0x0a) active
@@ -54,7 +54,6 @@ class LTR390:
             
     def read_status(self):
         data = self.i2c.readfrom_mem(self.address, 0x07,1)[0]
-        print(bin(data))
          
     def read_light(self, base):
         self.read_status()
@@ -96,7 +95,7 @@ class LTR390:
 
 if __name__ == "__main__":
     i2c = machine.I2C(0, scl=machine.Pin(1), sda=machine.Pin(0), freq=100000)
-    ltr390 = LTR390()
+    ltr390 = LTR390(i2c)
     while True:
         lux = ltr390.read_lux(raw=True)
         time.sleep(0.2)
